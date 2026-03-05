@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ToDo一覧</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .todo-completed {
+            text-decoration: line-through;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">ToDo一覧</h1>
+        <a class="btn btn-primary" th:href="@{/todo/new}">新規作成</a>
+    </div>
+
+    <div th:if="${message}" id="flash-message" class="alert" th:classappend="' alert-' + (${alertType} ?: 'success')" role="alert" th:text="${message}"></div>
+
+    <div th:if="${#lists.isEmpty(todos)}" class="text-center border rounded p-5 bg-light">
+        <p class="mb-3">ToDoがまだ登録されていません</p>
+        <a class="btn btn-outline-primary" th:href="@{/todo/new}">新規作成</a>
+    </div>
+
+    <div th:unless="${#lists.isEmpty(todos)}" class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>タイトル</th>
+                <th>完了状態</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="todo : ${todos}">
+                <td th:text="${todo.id}"></td>
+                <td>
+                    <span th:classappend="${todo.completed} ? 'todo-completed' : ''" th:text="${todo.title}"></span>
+                </td>
+                <td>
+                    <span class="badge" th:classappend="${todo.completed} ? ' text-bg-success' : ' text-bg-secondary'"
+                          th:text="${todo.completed} ? '完了' : '未完了'"></span>
+                </td>
+                <td>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a class="btn btn-outline-primary btn-sm" th:href="@{/todo/{id}/edit(id=${todo.id})}">編集</a>
+                        <form th:action="@{/todo/{id}/toggle(id=${todo.id})}" method="post">
+                            <button class="btn btn-outline-secondary btn-sm" type="submit">完了切替</button>
+                        </form>
+                        <form th:action="@{/todo/{id}/delete(id=${todo.id})}" method="post"
+                              onsubmit="return confirm('本当に削除しますか？');">
+                            <button class="btn btn-danger btn-sm" type="submit">削除</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    setTimeout(function () {
+        const msg = document.getElementById('flash-message');
+        if (msg) {
+            msg.classList.add('fade');
+            setTimeout(function () {
+                msg.remove();
+            }, 300);
+        }
+    }, 3000);
+</script>
+</body>
+</html>
